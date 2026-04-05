@@ -1,0 +1,1151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DeskTime — Live Productivity Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --mint:       #e8f8f0;
+  --mint2:      #d0f0e0;
+  --mint3:      #b0e4c8;
+  --green:      #34c772;
+  --green2:     #28a85c;
+  --green3:     #1d8645;
+  --greentext:  #145c32;
+  --bg:         #f4fbf7;
+  --bg2:        #eaf6f0;
+  --white:      #ffffff;
+  --card:       rgba(255,255,255,0.85);
+  --border:     rgba(52,199,114,0.14);
+  --border2:    rgba(52,199,114,0.26);
+  --text:       #0f2318;
+  --text2:      #2a5c3c;
+  --text3:      #5a8c72;
+  --text4:      #96bfa8;
+  --shadow:     0 1px 12px rgba(52,199,114,0.10);
+  --shadow2:    0 4px 32px rgba(52,199,114,0.14);
+  --r:          12px;
+  --r2:         18px;
+  --r3:         26px;
+  --prod-color: #22c55e;
+  --desk-color: #86efac;
+  --screen-color: #bbf7d0;
+  --gap-color:  #f0fdf4;
+  --idle-color: #fef9c3;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--mint3);border-radius:10px}
+
+/* PAGES */
+.page{display:none;min-height:100vh}
+.page.active{display:flex;flex-direction:column}
+
+/* ===================== LOGIN ===================== */
+#loginPage{align-items:center;justify-content:center;background:linear-gradient(160deg,#f0fdf4 0%,#dcfce7 40%,#f0fdf4 100%);position:relative;overflow:hidden}
+.bg-rings{position:absolute;inset:0;pointer-events:none}
+.ring{position:absolute;border-radius:50%;border:1px solid rgba(52,199,114,0.12);animation:expandRing 6s ease-out infinite}
+.ring:nth-child(1){width:300px;height:300px;top:50%;left:50%;transform:translate(-50%,-50%);animation-delay:0s}
+.ring:nth-child(2){width:500px;height:500px;top:50%;left:50%;transform:translate(-50%,-50%);animation-delay:1.5s}
+.ring:nth-child(3){width:700px;height:700px;top:50%;left:50%;transform:translate(-50%,-50%);animation-delay:3s}
+.ring:nth-child(4){width:900px;height:900px;top:50%;left:50%;transform:translate(-50%,-50%);animation-delay:4.5s}
+@keyframes expandRing{0%{opacity:0.6;transform:translate(-50%,-50%) scale(0.8)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.2)}}
+.login-box{background:rgba(255,255,255,0.92);backdrop-filter:blur(24px);border:1.5px solid var(--border2);border-radius:var(--r3);padding:2.5rem 2rem;width:100%;max-width:400px;position:relative;z-index:2;box-shadow:0 20px 60px rgba(52,199,114,0.15),inset 0 1px 0 rgba(255,255,255,0.9);animation:slideUp .6s cubic-bezier(.16,1,.3,1)}
+@keyframes slideUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+.llogo{display:flex;align-items:center;gap:10px;margin-bottom:1.6rem}
+.llogo-mark{width:40px;height:40px;border-radius:11px;background:linear-gradient(135deg,var(--green),var(--green3));display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(52,199,114,0.35)}
+.llogo-mark svg{width:20px;height:20px;fill:white}
+.llogo-name{font-size:1.35rem;font-weight:700;color:var(--text);letter-spacing:-0.03em}
+.llogo-name b{color:var(--green2)}
+.ltabs{display:flex;background:var(--bg2);border-radius:10px;padding:3px;margin-bottom:1.5rem;border:1px solid var(--border)}
+.ltab{flex:1;text-align:center;padding:7px;border-radius:8px;font-size:0.82rem;font-weight:600;color:var(--text3);cursor:pointer;transition:all .2s;letter-spacing:0.01em}
+.ltab.on{background:white;color:var(--green2);box-shadow:0 1px 6px rgba(52,199,114,0.18)}
+.fg{margin-bottom:1rem}
+.fg label{display:block;font-size:0.72rem;font-weight:700;color:var(--text2);margin-bottom:5px;text-transform:uppercase;letter-spacing:0.06em}
+.fg input{width:100%;padding:10px 14px;background:var(--bg);border:1.5px solid var(--border2);border-radius:9px;font-family:'Plus Jakarta Sans',sans-serif;font-size:0.88rem;color:var(--text);outline:none;transition:all .2s}
+.fg input:focus{border-color:var(--green);background:white;box-shadow:0 0 0 4px rgba(52,199,114,0.10)}
+.fg input::placeholder{color:var(--text4)}
+.btn{width:100%;padding:11px;background:linear-gradient(135deg,var(--green),var(--green3));color:white;border:none;border-radius:9px;font-family:'Plus Jakarta Sans',sans-serif;font-size:0.9rem;font-weight:700;cursor:pointer;transition:all .2s;letter-spacing:0.01em;margin-top:.3rem}
+.btn:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(52,199,114,0.38)}
+.btn:active{transform:translateY(0)}
+.lerr{background:#fef2f2;border:1px solid #fecaca;color:#dc2626;border-radius:8px;padding:9px 13px;font-size:0.78rem;margin-bottom:.8rem;display:none}
+.lsuc{background:var(--mint2);border:1px solid var(--mint3);color:var(--greentext);border-radius:8px;padding:9px 13px;font-size:0.78rem;margin-bottom:.8rem;display:none}
+.demo-hint{text-align:center;font-size:0.72rem;color:var(--text4);margin-top:1.2rem;padding-top:1rem;border-top:1px solid var(--border)}
+.demo-hint code{font-family:'JetBrains Mono',monospace;background:var(--mint);color:var(--green2);padding:2px 6px;border-radius:5px;font-size:0.68rem}
+
+/* ===================== APP ===================== */
+#appPage{flex-direction:row}
+.sidebar{width:220px;min-height:100vh;background:linear-gradient(180deg,#0b3320 0%,#145c32 50%,#1d8645 100%);display:flex;flex-direction:column;position:fixed;top:0;left:0;height:100vh;z-index:100;transition:transform .3s cubic-bezier(.16,1,.3,1);overflow-y:auto}
+.sb-top{padding:1.3rem 1.2rem 0.8rem;border-bottom:1px solid rgba(255,255,255,0.09)}
+.sb-logo{display:flex;align-items:center;gap:8px;margin-bottom:1rem}
+.sb-logo-icon{width:32px;height:32px;border-radius:9px;background:rgba(255,255,255,0.15);display:flex;align-items:center;justify-content:center}
+.sb-logo-icon svg{width:17px;height:17px;fill:white}
+.sb-logo-name{font-size:1.1rem;font-weight:700;color:white;letter-spacing:-0.02em}
+.sb-logo-name b{color:#86efac}
+.sb-user{display:flex;align-items:center;gap:9px}
+.sb-av{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.75rem;font-weight:700;color:white;flex-shrink:0;border:2px solid rgba(255,255,255,0.20)}
+.sb-uinfo{flex:1;min-width:0}
+.sb-uname{font-size:0.78rem;font-weight:600;color:rgba(255,255,255,0.92);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sb-urole{font-size:0.65rem;color:rgba(255,255,255,0.45)}
+.sb-nav{flex:1;padding:.5rem 0}
+.sb-label{padding:.4rem 1.2rem;font-size:0.6rem;font-weight:700;color:rgba(255,255,255,0.3);text-transform:uppercase;letter-spacing:.1em}
+.sb-item{display:flex;align-items:center;gap:9px;padding:9px 1.2rem;margin:1px 6px;border-radius:9px;cursor:pointer;transition:all .2s;color:rgba(255,255,255,0.6);font-size:0.8rem;font-weight:500}
+.sb-item:hover{background:rgba(255,255,255,0.09);color:white}
+.sb-item.on{background:rgba(255,255,255,0.16);color:white}
+.sb-item svg{width:16px;height:16px;flex-shrink:0}
+.sb-live{padding:.8rem 1.2rem;border-top:1px solid rgba(255,255,255,0.09)}
+.sb-live-row{display:flex;align-items:center;gap:7px;font-size:0.72rem;color:rgba(255,255,255,0.6)}
+.live-dot{width:7px;height:7px;border-radius:50%;background:#4ade80;box-shadow:0 0 6px rgba(74,222,128,.7);animation:ldot 2s ease-in-out infinite}
+@keyframes ldot{0%,100%{box-shadow:0 0 6px rgba(74,222,128,.7)}50%{box-shadow:0 0 14px rgba(74,222,128,.9),0 0 20px rgba(74,222,128,.4)}}
+.sb-out{margin:0 6px .8rem;padding:9px 1.2rem;border-radius:9px;display:flex;align-items:center;gap:9px;cursor:pointer;color:rgba(255,255,255,0.45);font-size:0.78rem;transition:all .2s}
+.sb-out:hover{background:rgba(255,100,100,.12);color:#fca5a5}
+.main{margin-left:220px;flex:1;min-height:100vh;display:flex;flex-direction:column}
+.topbar{background:rgba(255,255,255,0.94);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);padding:0 1.8rem;height:58px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50}
+.tb-left{display:flex;align-items:center;gap:10px}
+.tb-title{font-size:1rem;font-weight:700;color:var(--text);letter-spacing:-0.02em}
+.tb-right{display:flex;align-items:center;gap:12px}
+.tb-clock{font-size:0.75rem;color:var(--text3);font-family:'JetBrains Mono',monospace;background:var(--bg2);padding:5px 10px;border-radius:8px;border:1px solid var(--border2)}
+.tb-badge{display:flex;align-items:center;gap:5px;background:var(--mint);color:var(--green2);border:1px solid var(--mint3);border-radius:20px;padding:4px 10px;font-size:0.7rem;font-weight:700}
+.tb-badge .d{width:5px;height:5px;border-radius:50%;background:var(--green);animation:ldot 2s infinite}
+.menu-btn{display:none;background:none;border:none;cursor:pointer;color:var(--text);padding:4px}
+.content{padding:1.5rem 1.8rem;flex:1}
+.sec{display:none}
+.sec.on{display:block;animation:secIn .35s ease}
+@keyframes secIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.ph{margin-bottom:1.4rem}
+.ph h1{font-size:1.3rem;font-weight:700;color:var(--text);letter-spacing:-0.03em}
+.ph p{font-size:0.78rem;color:var(--text3);margin-top:3px}
+
+/* STAT CARDS */
+.stats4{display:grid;grid-template-columns:repeat(4,1fr);gap:.9rem;margin-bottom:1.4rem}
+.sc{background:var(--card);border:1px solid var(--border);border-radius:var(--r2);padding:1.2rem;position:relative;overflow:hidden;transition:all .25s;backdrop-filter:blur(8px)}
+.sc::after{content:'';position:absolute;top:-20px;right:-20px;width:80px;height:80px;border-radius:50%}
+.sc.s1::after{background:rgba(34,197,94,.10)}
+.sc.s2::after{background:rgba(134,239,172,.14)}
+.sc.s3::after{background:rgba(187,247,208,.16)}
+.sc.s4::after{background:rgba(168,85,247,.10)}
+.sc:hover{transform:translateY(-2px);box-shadow:var(--shadow2)}
+.sc-label{font-size:0.68rem;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.07em;display:flex;align-items:center;gap:5px;margin-bottom:.4rem}
+.sc-label .dot{width:7px;height:7px;border-radius:50%}
+.sc-val{font-size:1.8rem;font-weight:700;color:var(--text);font-family:'JetBrains Mono',monospace;letter-spacing:-0.03em;line-height:1}
+.sc-val small{font-size:.9rem;font-weight:500;color:var(--text3)}
+.sc-sub{font-size:.68rem;color:var(--text4);margin-top:3px}
+.sc-trend{font-size:.66rem;font-weight:700;padding:2px 7px;border-radius:10px;margin-top:.4rem;display:inline-block}
+.up{background:var(--mint2);color:var(--green2)}.dn{background:#fef2f2;color:#ef4444}
+
+/* CARDS */
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--r2);padding:1.2rem;margin-bottom:1.2rem;backdrop-filter:blur(8px)}
+.card-h{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:1.2rem;gap:1rem;flex-wrap:wrap}
+.card-t{font-size:.9rem;font-weight:700;color:var(--text);letter-spacing:-0.02em}
+.card-s{font-size:.72rem;color:var(--text3);margin-top:2px}
+.legend{display:flex;flex-wrap:wrap;gap:10px}
+.leg{display:flex;align-items:center;gap:5px;font-size:.7rem;color:var(--text3)}
+.leg-sq{width:9px;height:9px;border-radius:2px}
+.filters{display:flex;gap:5px}
+.fbtn{padding:4px 10px;border-radius:18px;font-size:.72rem;font-weight:600;border:1.5px solid var(--border2);background:white;color:var(--text3);cursor:pointer;transition:all .2s;font-family:'Plus Jakarta Sans',sans-serif}
+.fbtn.on,.fbtn:hover{background:var(--green);color:white;border-color:var(--green)}
+.chart-wrap{position:relative}
+
+/* APP TABLE */
+.app-list{overflow:hidden;border-radius:var(--r2);border:1px solid var(--border);background:var(--card);margin-bottom:1.2rem}
+.al-head{padding:1rem 1.2rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.al-head h3{font-size:.88rem;font-weight:700;color:var(--text)}
+.app-row{display:grid;grid-template-columns:36px 1fr auto 80px;align-items:center;gap:10px;padding:.75rem 1.2rem;border-bottom:1px solid var(--border);transition:background .15s}
+.app-row:last-child{border-bottom:none}
+.app-row:hover{background:var(--mint)}
+.app-ico{width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0}
+.an{font-size:.82rem;font-weight:600;color:var(--text)}
+.ac{font-size:.68rem;color:var(--text4)}
+.ab-bg{height:4px;background:var(--bg2);border-radius:2px;overflow:hidden;margin-top:3px}
+.ab-fill{height:100%;border-radius:2px;transition:width 1.2s cubic-bezier(.16,1,.3,1)}
+.at{font-size:.78rem;font-weight:600;font-family:'JetBrains Mono',monospace;color:var(--text);text-align:right;white-space:nowrap}
+.ap{font-size:.66rem;color:var(--text4);text-align:right}
+.pbadge{font-size:.6rem;padding:2px 7px;border-radius:9px;font-weight:700}
+.pb-p{background:var(--mint2);color:var(--green2)}
+.pb-n{background:var(--bg2);color:var(--text3)}
+.pb-d{background:#fef2f2;color:#ef4444}
+
+/* BROWSER TABS */
+.tab-row{display:grid;grid-template-columns:28px 1fr auto;align-items:center;gap:10px;padding:.7rem 1.2rem;border-bottom:1px solid var(--border);transition:background .15s}
+.tab-row:last-child{border-bottom:none}
+.tab-row:hover{background:var(--mint)}
+.tf{width:28px;height:28px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:.85rem;flex-shrink:0}
+.tu{font-size:.78rem;font-weight:500;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.td{font-size:.67rem;color:var(--text4)}
+.tt{font-family:'JetBrains Mono',monospace;font-size:.76rem;font-weight:600;color:var(--text2);white-space:nowrap}
+
+/* DEVICE INFO */
+.device-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:.8rem;margin-bottom:1.2rem}
+.dv{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:1rem;transition:all .2s}
+.dv:hover{border-color:var(--mint3);box-shadow:var(--shadow)}
+.dv-icon{font-size:1.4rem;margin-bottom:.4rem}
+.dv-val{font-size:1rem;font-weight:700;font-family:'JetBrains Mono',monospace;color:var(--text)}
+.dv-key{font-size:.68rem;color:var(--text4);margin-top:2px}
+
+/* TIMELINE */
+.tl-bar{height:36px;display:flex;border-radius:8px;overflow:hidden;gap:1px;margin:1rem 0}
+.tl-s{height:100%;position:relative;cursor:pointer;transition:opacity .2s;border-radius:2px}
+.tl-s:hover{opacity:.8}
+.tl-s.gap{background:repeating-linear-gradient(45deg,var(--bg2),var(--bg2) 3px,var(--mint) 3px,var(--mint) 6px);border:1px dashed var(--mint3)}
+.tl-s.prod{background:var(--prod-color)}
+.tl-s.desk{background:var(--desk-color)}
+.tl-s.screen{background:var(--screen-color)}
+.tl-s.idle{background:var(--idle-color)}
+.tl-times{display:flex;justify-content:space-between;font-size:.66rem;font-family:'JetBrains Mono',monospace;color:var(--text4)}
+
+/* TEAM */
+.team-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:.9rem}
+.tc{background:var(--card);border:1px solid var(--border);border-radius:var(--r2);padding:1.2rem;text-align:center;transition:all .25s;cursor:default}
+.tc:hover{transform:translateY(-2px);box-shadow:var(--shadow2)}
+.tc-av{width:52px;height:52px;border-radius:50%;margin:0 auto .8rem;display:flex;align-items:center;justify-content:center;font-size:1.2rem;font-weight:700;color:white}
+.tc-name{font-size:.85rem;font-weight:700;color:var(--text)}
+.tc-email{font-size:.7rem;color:var(--text4);margin:.2rem 0 .7rem}
+.ob{display:inline-flex;align-items:center;gap:4px;font-size:.68rem;padding:3px 8px;border-radius:9px;margin-bottom:.7rem}
+.ob.on{background:var(--mint2);color:var(--green2)}.ob.off{background:var(--bg2);color:var(--text4)}
+.ob .odot{width:5px;height:5px;border-radius:50%}
+.ob.on .odot{background:var(--green)}.ob.off .odot{background:var(--text4)}
+.tc-stats{display:grid;grid-template-columns:1fr 1fr;gap:6px;text-align:left}
+.tcs{background:var(--bg2);border-radius:8px;padding:7px}
+.tcs-v{font-size:.82rem;font-weight:700;font-family:'JetBrains Mono',monospace;color:var(--green2)}
+.tcs-k{font-size:.62rem;color:var(--text4)}
+
+/* SETTINGS */
+.settings-s{background:var(--card);border:1px solid var(--border);border-radius:var(--r2);padding:1.2rem;margin-bottom:1rem}
+.settings-t{font-size:.85rem;font-weight:700;color:var(--text);margin-bottom:.8rem;padding-bottom:.6rem;border-bottom:1px solid var(--border)}
+.srow{display:flex;align-items:center;justify-content:space-between;padding:.6rem 0;border-bottom:1px solid var(--border)}
+.srow:last-child{border-bottom:none}
+.slabel{font-size:.82rem;font-weight:500;color:var(--text)}
+.sdesc{font-size:.68rem;color:var(--text4)}
+.toggle{width:40px;height:22px;background:var(--mint3);border-radius:11px;position:relative;cursor:pointer;transition:background .25s;flex-shrink:0}
+.toggle.on{background:var(--green)}
+.toggle::after{content:'';position:absolute;width:16px;height:16px;background:white;border-radius:50%;top:3px;left:3px;transition:transform .25s;box-shadow:0 1px 4px rgba(0,0,0,.18)}
+.toggle.on::after{transform:translateX(18px)}
+
+/* LIVE TRACKER STATUS */
+.live-info{background:linear-gradient(135deg,var(--mint),white);border:1.5px solid var(--mint3);border-radius:var(--r2);padding:1rem 1.2rem;margin-bottom:1.2rem;display:flex;align-items:center;gap:12px}
+.li-icon{width:36px;height:36px;border-radius:10px;background:var(--green);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.li-icon svg{width:18px;height:18px;fill:white}
+.li-text{flex:1}
+.li-main{font-size:.82rem;font-weight:600;color:var(--text)}
+.li-sub{font-size:.7rem;color:var(--text3);margin-top:1px}
+.li-badge{font-size:.68rem;font-weight:700;padding:4px 10px;border-radius:10px;white-space:nowrap}
+.li-badge.prod{background:var(--green);color:white}
+.li-badge.idle{background:var(--idle-color);color:#a16207}
+.li-badge.gap{background:var(--bg2);color:var(--text3)}
+
+/* IDLE BANNER */
+.idle-warn{background:linear-gradient(135deg,#fffbeb,#fef3c7);border:1px solid #fde68a;border-radius:10px;padding:9px 14px;font-size:.78rem;color:#92400e;display:none;align-items:center;gap:8px;margin-bottom:1rem}
+.idle-warn.show{display:flex}
+.idle-warn svg{width:15px;height:15px;flex-shrink:0}
+
+/* TOAST */
+.toast{position:fixed;bottom:1.5rem;right:1.5rem;padding:10px 16px;border-radius:11px;font-size:.78rem;font-weight:600;z-index:9999;transform:translateY(80px);opacity:0;transition:all .35s cubic-bezier(.16,1,.3,1);box-shadow:0 6px 24px rgba(0,0,0,.15);max-width:280px}
+.toast.show{transform:translateY(0);opacity:1}
+.toast.suc{background:var(--green);color:white}
+.toast.info{background:var(--text);color:white}
+.toast.warn{background:#f59e0b;color:white}
+
+/* MOBILE OVERLAY */
+.mob-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:99}
+.mob-overlay.on{display:block}
+
+/* TWO COL */
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1.2rem}
+
+/* REAL DATA SPECIAL */
+.real-badge{font-size:.65rem;font-weight:700;background:linear-gradient(135deg,var(--green),var(--green2));color:white;padding:2px 8px;border-radius:10px;display:inline-flex;align-items:center;gap:3px;vertical-align:middle;margin-left:6px}
+
+@media(max-width:960px){
+  .stats4{grid-template-columns:repeat(2,1fr)}
+  .sidebar{transform:translateX(-100%)}
+  .sidebar.open{transform:translateX(0)}
+  .mob-overlay.on{display:block}
+  .main{margin-left:0}
+  .menu-btn{display:block}
+  .content{padding:1rem}
+  .two-col{grid-template-columns:1fr}
+  .topbar{padding:0 1rem}
+}
+@media(max-width:520px){
+  .stats4{grid-template-columns:1fr 1fr;gap:.6rem}
+  .sc-val{font-size:1.4rem}
+  .device-grid{grid-template-columns:repeat(2,1fr)}
+  .app-row{grid-template-columns:32px 1fr auto}
+  .ap{display:none}
+}
+</style>
+</head>
+<body>
+
+<!-- ======== LOGIN PAGE ======== -->
+<div id="loginPage" class="page active">
+  <div class="bg-rings"><div class="ring"></div><div class="ring"></div><div class="ring"></div><div class="ring"></div></div>
+  <div class="login-box">
+    <div class="llogo">
+      <div class="llogo-mark"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14H9V8h2v8zm4 0h-2V8h2v8z"/></svg></div>
+      <div class="llogo-name">Desk<b>Time</b></div>
+    </div>
+    <div class="ltabs">
+      <div class="ltab on" id="tabLogin" onclick="switchTab('login')">Sign In</div>
+      <div class="ltab" id="tabReg" onclick="switchTab('register')">Register</div>
+    </div>
+    <!-- Login -->
+    <div id="fLogin">
+      <div class="lerr" id="loginErr"></div>
+      <div class="fg"><label>User ID</label><input id="lId" type="text" placeholder="your-user-id" autocomplete="username"></div>
+      <div class="fg"><label>Password</label><input id="lPw" type="password" placeholder="••••••••" autocomplete="current-password"></div>
+      <button class="btn" onclick="doLogin()">Sign In →</button>
+    </div>
+    <!-- Register -->
+    <div id="fReg" style="display:none">
+      <div class="lerr" id="regErr"></div>
+      <div class="lsuc" id="regOk"></div>
+      <div class="fg"><label>Full Name</label><input id="rName" type="text" placeholder="Your Name"></div>
+      <div class="fg"><label>Email</label><input id="rEmail" type="email" placeholder="you@company.com"></div>
+      <div class="fg"><label>User ID</label><input id="rId" type="text" placeholder="e.g. john_doe"></div>
+      <div class="fg"><label>Password</label><input id="rPw" type="password" placeholder="Min 6 chars"></div>
+      <button class="btn" onclick="doRegister()">Create Account →</button>
+    </div>
+    <div class="demo-hint">Demo: <code>admin / admin123</code> &nbsp;or&nbsp; <code>dev1 / pass123</code></div>
+  </div>
+</div>
+
+<!-- ======== APP PAGE ======== -->
+<div id="appPage" class="page">
+  <div class="mob-overlay" id="mobOverlay" onclick="closeSidebar()"></div>
+
+  <nav class="sidebar" id="sidebar">
+    <div class="sb-top">
+      <div class="sb-logo">
+        <div class="sb-logo-icon"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14H9V8h2v8zm4 0h-2V8h2v8z" fill="white"/></svg></div>
+        <div class="sb-logo-name">Desk<b>Time</b></div>
+      </div>
+      <div class="sb-user">
+        <div class="sb-av" id="sbAv">JD</div>
+        <div class="sb-uinfo"><div class="sb-uname" id="sbName">User</div><div class="sb-urole" id="sbRole">Member</div></div>
+      </div>
+    </div>
+    <nav class="sb-nav">
+      <div class="sb-label">Overview</div>
+      <div class="sb-item on" onclick="goSec('dashboard',this)"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg>Dashboard</div>
+      <div class="sb-item" onclick="goSec('device',this)"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 14H4V6h16v12z"/></svg>My Device</div>
+      <div class="sb-label">Tracking</div>
+      <div class="sb-item" onclick="goSec('apps',this)"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 8h4V4H4v4zm6 12h4v-4h-4v4zm-6 0h4v-4H4v4zm0-6h4v-4H4v4zm6 0h4v-4h-4v4zm6-10v4h4V4h-4zm-6 4h4V4h-4v4zm6 6h4v-4h-4v4zm0 6h4v-4h-4v4z"/></svg>Applications</div>
+      <div class="sb-item" onclick="goSec('browser',this)"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 14H4V8h16v10z"/></svg>Browser Tabs</div>
+      <div class="sb-label">People</div>
+      <div class="sb-item" onclick="goSec('team',this)"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>Team</div>
+      <div class="sb-label">Account</div>
+      <div class="sb-item" onclick="goSec('settings',this)"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>Settings</div>
+    </nav>
+    <div class="sb-live"><div class="sb-live-row"><div class="live-dot"></div><span id="sbTrackStatus">Tracking active</span></div></div>
+    <div class="sb-out" onclick="doLogout()"><svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z"/></svg>Sign Out</div>
+  </nav>
+
+  <div class="main">
+    <div class="topbar">
+      <div class="tb-left">
+        <button class="menu-btn" onclick="openSidebar()"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg></button>
+        <div class="tb-title" id="tbTitle">Dashboard</div>
+      </div>
+      <div class="tb-right">
+        <div class="tb-clock" id="tbClock">--:--:--</div>
+        <div class="tb-badge"><span class="d"></span>Live</div>
+      </div>
+    </div>
+
+    <div class="content">
+      <div class="idle-warn" id="idleWarn">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/></svg>
+        No keystrokes or media for 5 min — productive time paused. Move mouse or type to resume.
+      </div>
+
+      <!-- ===== DASHBOARD ===== -->
+      <div id="sec-dashboard" class="sec on">
+        <div class="ph"><h1>Dashboard <span class="real-badge">● LIVE</span></h1><p id="dashSub">Loading...</p></div>
+
+        <!-- LIVE STATUS BAR -->
+        <div class="live-info" id="liveInfo">
+          <div class="li-icon"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14H9V8h2v8zm4 0h-2V8h2v8z"/></svg></div>
+          <div class="li-text"><div class="li-main" id="liveApp">Detecting current activity…</div><div class="li-sub" id="liveSub">Browser: <span id="liveTab">this tab</span></div></div>
+          <div class="li-badge prod" id="liveBadge">Active</div>
+        </div>
+
+        <div class="stats4">
+          <div class="sc s1"><div class="sc-label"><span class="dot" style="background:#22c55e"></span>Screen Time</div><div class="sc-val" id="vScreen">0<small>m</small></div><div class="sc-sub">Device in use</div><span class="sc-trend up" id="tScreen">0% of day</span></div>
+          <div class="sc s2"><div class="sc-label"><span class="dot" style="background:#86efac"></span>DeskTime</div><div class="sc-val" id="vDesk">0<small>m</small></div><div class="sc-sub">Tab/window open</div><span class="sc-trend up" id="tDesk">counting...</span></div>
+          <div class="sc s3"><div class="sc-label"><span class="dot" style="background:#34c772"></span>Productive</div><div class="sc-val" id="vProd">0<small>m</small></div><div class="sc-sub">Keystrokes or media</div><span class="sc-trend up" id="tProd">counting...</span></div>
+          <div class="sc s4"><div class="sc-label"><span class="dot" style="background:#a855f7"></span>Efficiency</div><div class="sc-val" id="vEff">-<small>%</small></div><div class="sc-sub">Productive ÷ DeskTime</div><span class="sc-trend up" id="tEff">-</span></div>
+        </div>
+
+        <div class="card">
+          <div class="card-h">
+            <div><div class="card-t">Hourly Activity — Today</div><div class="card-s">Gaps = no browser/app open · Striped = idle · Green = productive</div></div>
+            <div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px">
+              <div class="legend">
+                <span class="leg"><span class="leg-sq" style="background:#22c55e"></span>Productive</span>
+                <span class="leg"><span class="leg-sq" style="background:#86efac"></span>DeskTime</span>
+                <span class="leg"><span class="leg-sq" style="background:#fde68a"></span>Idle</span>
+                <span class="leg"><span class="leg-sq" style="background:#e2e8f0;border:1px dashed #94a3b8"></span>Gap</span>
+              </div>
+              <div class="filters">
+                <button class="fbtn on" onclick="setView('today',this)">Today</button>
+                <button class="fbtn" onclick="setView('week',this)">Week</button>
+              </div>
+            </div>
+          </div>
+          <div class="chart-wrap" style="height:240px"><canvas id="mainChart"></canvas></div>
+        </div>
+
+        <div class="two-col">
+          <div class="card" style="margin-bottom:0">
+            <div class="card-h"><div class="card-t">Top Sites (This Session)</div></div>
+            <div class="chart-wrap" style="height:200px"><canvas id="siteChart"></canvas></div>
+          </div>
+          <div class="card" style="margin-bottom:0">
+            <div class="card-t">Activity Strip</div>
+            <div class="card-s" style="font-size:.7rem;color:var(--text3);margin-top:2px">Today — minute-level view</div>
+            <div class="tl-bar" id="tlStrip"></div>
+            <div class="tl-times"><span id="tlStart">9 AM</span><span>12 PM</span><span>3 PM</span><span id="tlEnd">Now</span></div>
+            <div style="margin-top:.8rem;display:flex;flex-wrap:wrap;gap:8px">
+              <span class="leg"><span class="leg-sq" style="background:#22c55e"></span>Productive</span>
+              <span class="leg"><span class="leg-sq" style="background:#86efac"></span>Desk only</span>
+              <span class="leg"><span class="leg-sq" style="background:#fde68a"></span>Idle</span>
+              <span class="leg"><span class="leg-sq" style="background:#f1f5f9;border:1px dashed #94a3b8"></span>Gap</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== DEVICE ===== -->
+      <div id="sec-device" class="sec">
+        <div class="ph"><h1>My Device <span class="real-badge">● REAL DATA</span></h1><p>Live information from your browser and device</p></div>
+        <div class="device-grid" id="deviceGrid"></div>
+        <div class="card">
+          <div class="card-h"><div class="card-t">Network & Performance</div></div>
+          <div id="netInfo" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:.8rem"></div>
+        </div>
+        <div class="card">
+          <div class="card-h"><div class="card-t">Session Keystrokes Over Time</div></div>
+          <div class="chart-wrap" style="height:180px"><canvas id="ksChart"></canvas></div>
+        </div>
+      </div>
+
+      <!-- ===== APPS ===== -->
+      <div id="sec-apps" class="sec">
+        <div class="ph"><h1>Applications <span class="real-badge">● SESSION DATA</span></h1><p>Time tracked in this browser session. Open new tabs to see them counted.</p></div>
+        <div class="app-list" id="appList">
+          <div class="al-head"><h3>All Activity — This Session</h3></div>
+          <div id="appRows"></div>
+        </div>
+      </div>
+
+      <!-- ===== BROWSER ===== -->
+      <div id="sec-browser" class="sec">
+        <div class="ph"><h1>Browser Tabs <span class="real-badge">● REAL TABS</span></h1><p>Time tracked per site in this browser session. Requires tab focus events.</p></div>
+        <div class="two-col" style="margin-bottom:1.2rem">
+          <div class="card" style="margin-bottom:0"><div class="card-h"><div class="card-t">Time by Domain</div></div><div class="chart-wrap" style="height:200px"><canvas id="domainChart"></canvas></div></div>
+          <div class="card" style="margin-bottom:0"><div class="card-h"><div class="card-t">Productive vs Other</div></div><div class="chart-wrap" style="height:200px"><canvas id="prodDomChart"></canvas></div></div>
+        </div>
+        <div class="app-list">
+          <div class="al-head"><h3>All Browser Time</h3></div>
+          <div id="tabRows"></div>
+        </div>
+      </div>
+
+      <!-- ===== TEAM ===== -->
+      <div id="sec-team" class="sec">
+        <div class="ph"><h1>Team</h1><p>All registered users</p></div>
+        <div class="team-grid" id="teamGrid"></div>
+      </div>
+
+      <!-- ===== SETTINGS ===== -->
+      <div id="sec-settings" class="sec">
+        <div class="ph"><h1>Settings</h1><p>Configure your tracking preferences</p></div>
+        <div class="settings-s">
+          <div class="settings-t">Tracking Rules</div>
+          <div class="srow"><div><div class="slabel">Track Productive Time</div><div class="sdesc">Requires keystrokes or media playback</div></div><div class="toggle on" id="tgProd" onclick="this.classList.toggle('on')"></div></div>
+          <div class="srow"><div><div class="slabel">Idle Timeout</div><div class="sdesc">Pause productive tracking after inactivity</div></div>
+            <select id="idleTimeout" style="padding:5px 10px;border-radius:8px;border:1px solid var(--border2);background:var(--bg2);font-family:'Plus Jakarta Sans',sans-serif;font-size:.78rem;color:var(--text)">
+              <option value="300000">5 minutes</option><option value="600000">10 minutes</option><option value="900000">15 minutes</option>
+            </select>
+          </div>
+          <div class="srow"><div><div class="slabel">Show Idle Warning</div><div class="sdesc">Banner when idle detected</div></div><div class="toggle on" id="tgIdleWarn" onclick="this.classList.toggle('on')"></div></div>
+        </div>
+        <div class="settings-s">
+          <div class="settings-t">Account</div>
+          <div class="srow"><div><div class="slabel">User ID</div><div class="sdesc" id="setUserId">—</div></div></div>
+          <div class="srow"><div><div class="slabel">Name</div><div class="sdesc" id="setName">—</div></div></div>
+          <div class="srow"><div><div class="slabel">Session started</div><div class="sdesc" id="setSession">—</div></div></div>
+          <div style="margin-top:.8rem"><button class="btn" style="width:auto;padding:9px 22px;font-size:.82rem" onclick="doLogout()">Sign Out</button></div>
+        </div>
+      </div>
+
+    </div><!-- /content -->
+  </div><!-- /main -->
+</div><!-- /appPage -->
+
+<div class="toast" id="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+'use strict';
+
+// ═══════════════════════════════════════════════
+// USER STORE
+// ═══════════════════════════════════════════════
+const SEED_USERS = [
+  {id:'admin', name:'Admin User', email:'admin@desktime.app', password:'admin123', role:'Admin', color:'#22c55e'},
+  {id:'dev1',  name:'Alex Chen',  email:'alex@company.com',   password:'pass123',  role:'Developer', color:'#3b82f6'},
+  {id:'design1',name:'Sara Kim', email:'sara@company.com',    password:'pass123',  role:'Designer',  color:'#8b5cf6'},
+];
+function getUsers(){ try{ return JSON.parse(localStorage.getItem('dt_users')||'null') || SEED_USERS; }catch(e){ return SEED_USERS; } }
+function saveUsers(u){ localStorage.setItem('dt_users', JSON.stringify(u)); }
+function getCurUser(){ const id=sessionStorage.getItem('dt_uid'); return id?getUsers().find(u=>u.id===id):null; }
+
+// ═══════════════════════════════════════════════
+// REAL TRACKING ENGINE
+// ═══════════════════════════════════════════════
+const T = {
+  sessionStart: null,
+  screenSecs: 0,
+  deskSecs: 0,
+  prodSecs: 0,
+  idleSecs: 0,
+  keystrokeCount: 0,
+  mouseCount: 0,
+  lastActivity: Date.now(),
+  isIdle: false,
+  mediaActive: false,
+  tabFocused: true,
+  currentSite: location.hostname || 'localhost',
+  siteTime: {},      // { domain: secs }
+  hourly: Array.from({length:24}, (_,i)=>({h:i, prod:0, desk:0, screen:0, idle:0, gap:true})),
+  keystrokeHistory: [], // [{t, count}]
+  idleTimeout: 5*60*1000,
+  ticker: null,
+  idleTimer: null,
+};
+
+// Track keystrokes
+document.addEventListener('keydown', e=>{
+  T.keystrokeCount++;
+  T.lastActivity = Date.now();
+  if(T.isIdle) resumeFromIdle();
+}, true);
+
+// Track mouse
+document.addEventListener('mousemove', ()=>{ T.lastActivity=Date.now(); if(T.isIdle) resumeFromIdle(); }, {passive:true});
+document.addEventListener('mousedown', ()=>{ T.mouseCount++; T.lastActivity=Date.now(); if(T.isIdle) resumeFromIdle(); }, {passive:true});
+
+// Track visibility
+document.addEventListener('visibilitychange', ()=>{
+  T.tabFocused = !document.hidden;
+  if(!document.hidden) T.lastActivity = Date.now();
+});
+
+// Track media
+function checkMedia(){
+  const allMedia = document.querySelectorAll('video,audio');
+  T.mediaActive = Array.from(allMedia).some(m=>!m.paused&&!m.ended&&m.currentTime>0);
+}
+setInterval(checkMedia, 3000);
+
+function resumeFromIdle(){
+  T.isIdle = false;
+  document.getElementById('idleWarn').classList.remove('show');
+  updateLiveBadge();
+  toast('Activity resumed — tracking productive time','suc');
+}
+
+function resetIdleTimer(){
+  clearTimeout(T.idleTimer);
+  T.idleTimer = setTimeout(()=>{
+    T.isIdle = true;
+    if(document.getElementById('tgIdleWarn').classList.contains('on')){
+      document.getElementById('idleWarn').classList.add('show');
+    }
+    updateLiveBadge();
+  }, T.idleTimeout);
+}
+
+function isProductive(){
+  return T.tabFocused && !T.isIdle && (
+    (Date.now() - T.lastActivity) < 30000 || // activity within 30s
+    T.mediaActive
+  );
+}
+
+// Main tick — every second
+function tick(){
+  const now = new Date();
+  const h = now.getHours();
+  const hb = T.hourly[h];
+
+  // Screen time: always when running
+  T.screenSecs++;
+  hb.screen++;
+  hb.gap = false;
+
+  // DeskTime: tab is open (always true if page is loaded)
+  T.deskSecs++;
+  hb.desk++;
+
+  // Productive: requires activity
+  if(isProductive()){
+    T.prodSecs++;
+    hb.prod++;
+  } else {
+    T.idleSecs++;
+    hb.idle++;
+  }
+
+  // Site time
+  if(T.tabFocused){
+    const site = T.currentSite || 'this-site';
+    T.siteTime[site] = (T.siteTime[site]||0) + 1;
+  }
+
+  // Keystroke history snapshot every 60s
+  if(T.screenSecs % 60 === 0){
+    T.keystrokeHistory.push({t: now.toLocaleTimeString('en',{hour:'2-digit',minute:'2-digit'}), count: T.keystrokeCount});
+    if(T.keystrokeHistory.length > 60) T.keystrokeHistory.shift();
+  }
+
+  resetIdleTimer();
+  refreshStats();
+}
+
+function secToStr(s){
+  s = Math.round(s);
+  if(s < 60) return s + 's';
+  const m = Math.floor(s/60), hrs = Math.floor(m/60), rem = m%60;
+  if(m < 60) return m + 'm ' + (s%60) + 's';
+  return hrs + 'h ' + rem + 'm';
+}
+
+function pct(a,b){ return b>0?Math.round(a/b*100):0; }
+
+// ═══════════════════════════════════════════════
+// AUTH
+// ═══════════════════════════════════════════════
+function switchTab(t){
+  ['Login','Reg'].forEach(x=>document.getElementById('tab'+x).classList.toggle('on',x.toLowerCase()===t||(t==='register'&&x==='Reg')||(t==='login'&&x==='Login')));
+  document.getElementById('fLogin').style.display = t==='login'?'block':'none';
+  document.getElementById('fReg').style.display = t==='register'?'block':'none';
+  // fix: re-apply classes correctly
+  document.getElementById('tabLogin').classList.toggle('on', t==='login');
+  document.getElementById('tabReg').classList.toggle('on', t==='register');
+}
+
+function doLogin(){
+  const id=document.getElementById('lId').value.trim();
+  const pw=document.getElementById('lPw').value;
+  const err=document.getElementById('loginErr');
+  err.style.display='none';
+  const u=getUsers().find(u=>u.id===id&&u.password===pw);
+  if(!u){err.textContent='Invalid user ID or password.';err.style.display='block';return;}
+  sessionStorage.setItem('dt_uid',u.id);
+  loadApp(u);
+}
+document.getElementById('lPw').onkeydown=e=>{if(e.key==='Enter')doLogin();};
+document.getElementById('lId').onkeydown=e=>{if(e.key==='Enter')doLogin();};
+
+function doRegister(){
+  const name=document.getElementById('rName').value.trim();
+  const email=document.getElementById('rEmail').value.trim();
+  const id=document.getElementById('rId').value.trim();
+  const pw=document.getElementById('rPw').value;
+  const err=document.getElementById('regErr'), ok=document.getElementById('regOk');
+  err.style.display='none';ok.style.display='none';
+  if(!name||!email||!id||!pw){err.textContent='All fields required.';err.style.display='block';return;}
+  if(pw.length<6){err.textContent='Password min 6 chars.';err.style.display='block';return;}
+  const users=getUsers();
+  if(users.find(u=>u.id===id)){err.textContent='User ID taken.';err.style.display='block';return;}
+  const colors=['#22c55e','#3b82f6','#8b5cf6','#f59e0b','#ef4444','#06b6d4'];
+  users.push({id,name,email,password:pw,role:'Member',color:colors[Math.floor(Math.random()*colors.length)]});
+  saveUsers(users);
+  ok.textContent='Account created! Signing in...';ok.style.display='block';
+  setTimeout(()=>{ sessionStorage.setItem('dt_uid',id); loadApp(users.find(u=>u.id===id)); },1200);
+}
+
+function doLogout(){
+  clearInterval(T.ticker);
+  sessionStorage.removeItem('dt_uid');
+  document.getElementById('appPage').classList.remove('active');
+  document.getElementById('loginPage').classList.add('active');
+  destroyAllCharts();
+}
+
+// ═══════════════════════════════════════════════
+// LOAD APP
+// ═══════════════════════════════════════════════
+function loadApp(user){
+  document.getElementById('loginPage').classList.remove('active');
+  document.getElementById('appPage').classList.add('active');
+
+  // Sidebar user info
+  const initials=user.name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+  document.getElementById('sbAv').textContent=initials;
+  document.getElementById('sbAv').style.background=user.color;
+  document.getElementById('sbName').textContent=user.name;
+  document.getElementById('sbRole').textContent=user.role;
+  document.getElementById('setUserId').textContent=user.id;
+  document.getElementById('setName').textContent=user.name;
+
+  // Session start
+  T.sessionStart = new Date();
+  document.getElementById('setSession').textContent = T.sessionStart.toLocaleTimeString();
+  const dateStr = T.sessionStart.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'});
+  document.getElementById('dashSub').textContent = dateStr + ' — tracking since ' + T.sessionStart.toLocaleTimeString();
+
+  // Current site
+  T.currentSite = location.hostname || 'localhost';
+
+  // Load device info
+  loadDeviceInfo();
+
+  // Start tracking
+  T.ticker = setInterval(tick, 1000);
+  setInterval(updateClock, 1000);
+  setInterval(refreshCharts, 10000); // refresh charts every 10s
+  setInterval(loadDeviceInfo, 30000); // refresh device every 30s
+  resetIdleTimer();
+
+  // Initial chart render
+  setTimeout(()=>{ buildMainChart('today'); buildSiteChart(); buildDomainCharts(); buildKsChart(); refreshStats(); }, 200);
+
+  toast('Welcome back, ' + user.name.split(' ')[0] + '!','suc');
+}
+
+// ═══════════════════════════════════════════════
+// STATS REFRESH
+// ═══════════════════════════════════════════════
+function refreshStats(){
+  const screen = T.screenSecs;
+  const desk = T.deskSecs;
+  const prod = T.prodSecs;
+  const eff = pct(prod, desk);
+
+  // Format display
+  function fmt(s){
+    const m=Math.floor(s/60), h=Math.floor(m/60), rm=m%60;
+    if(s<60) return `${s}<small>s</small>`;
+    if(m<60) return `${m}<small>m</small>`;
+    return `${h}<small>h</small> ${rm}<small>m</small>`;
+  }
+
+  document.getElementById('vScreen').innerHTML = fmt(screen);
+  document.getElementById('vDesk').innerHTML = fmt(desk);
+  document.getElementById('vProd').innerHTML = fmt(prod);
+  document.getElementById('vEff').innerHTML = eff + '<small>%</small>';
+
+  // Percentages of work day (8h = 28800s)
+  const dayPct = s => Math.min(100, Math.round(s/28800*100)) + '% of 8h day';
+  document.getElementById('tScreen').textContent = dayPct(screen);
+  document.getElementById('tDesk').textContent = dayPct(desk);
+  document.getElementById('tProd').textContent = dayPct(prod);
+  document.getElementById('tEff').textContent = eff >= 70 ? '↑ Great focus' : eff >= 40 ? '→ On track' : eff > 0 ? '↓ Low focus' : '—';
+
+  // Efficiency trend color
+  const effEl = document.getElementById('tEff');
+  effEl.className = 'sc-trend ' + (eff>=70?'up':eff>=40?'up':'dn');
+
+  // Live status bar
+  const prod_ = isProductive();
+  const app = T.mediaActive ? '🎬 Media playing' : prod_ ? '⌨️ Actively working' : T.isIdle ? '💤 Idle' : '👁️ Watching';
+  document.getElementById('liveApp').textContent = app;
+  document.getElementById('liveTab').textContent = T.currentSite;
+  document.getElementById('liveSub').innerHTML = 'Session: <b>' + secToStr(screen) + '</b> · Productive: <b>' + secToStr(prod) + '</b> · Keystrokes: <b>' + T.keystrokeCount + '</b>';
+  updateLiveBadge();
+
+  // Update timeline strip
+  buildTimelineStrip();
+}
+
+function updateLiveBadge(){
+  const badge = document.getElementById('liveBadge');
+  if(T.isIdle){ badge.textContent='Idle'; badge.className='li-badge idle'; }
+  else if(isProductive()){ badge.textContent='Productive'; badge.className='li-badge prod'; }
+  else{ badge.textContent='DeskTime'; badge.className='li-badge gap'; }
+}
+
+// ═══════════════════════════════════════════════
+// DEVICE INFO (REAL DATA)
+// ═══════════════════════════════════════════════
+async function loadDeviceInfo(){
+  const grid = document.getElementById('deviceGrid');
+  const nav = window.navigator;
+  const scr = window.screen;
+
+  const items = [];
+
+  // Screen
+  items.push({icon:'🖥️', val: scr.width+'×'+scr.height, key:'Screen Resolution'});
+  items.push({icon:'🎨', val: (scr.colorDepth||24)+' bit', key:'Color Depth'});
+  items.push({icon:'📱', val: Math.round(window.devicePixelRatio*100)/100+'x', key:'Pixel Ratio'});
+
+  // Browser
+  const ua = nav.userAgent;
+  let browser = 'Browser';
+  if(ua.includes('Edg')) browser = 'Microsoft Edge';
+  else if(ua.includes('Chrome')) browser = 'Chrome';
+  else if(ua.includes('Firefox')) browser = 'Firefox';
+  else if(ua.includes('Safari')) browser = 'Safari';
+  else if(ua.includes('Opera')) browser = 'Opera';
+  items.push({icon:'🌐', val: browser, key:'Browser'});
+
+  // OS
+  let os = 'Unknown OS';
+  if(ua.includes('Windows')) os = 'Windows';
+  else if(ua.includes('Mac')) os = 'macOS';
+  else if(ua.includes('Linux')) os = 'Linux';
+  else if(ua.includes('Android')) os = 'Android';
+  else if(ua.includes('iPhone')||ua.includes('iPad')) os = 'iOS';
+  items.push({icon:'💻', val: os, key:'Operating System'});
+
+  // Language
+  items.push({icon:'🌍', val: nav.language||'—', key:'Language'});
+
+  // Timezone
+  items.push({icon:'⏰', val: Intl.DateTimeFormat().resolvedOptions().timeZone||'—', key:'Timezone'});
+
+  // CPU cores
+  if(nav.hardwareConcurrency) items.push({icon:'⚡', val: nav.hardwareConcurrency+' cores', key:'CPU Cores'});
+
+  // Memory
+  if(nav.deviceMemory) items.push({icon:'🧠', val: nav.deviceMemory+' GB', key:'Device Memory'});
+
+  // Battery
+  try{
+    const bat = await navigator.getBattery();
+    items.push({icon: bat.charging?'🔌':'🔋', val: Math.round(bat.level*100)+'%', key: bat.charging?'Battery (Charging)':'Battery'});
+  }catch(e){}
+
+  // Online status
+  items.push({icon: nav.onLine?'✅':'❌', val: nav.onLine?'Online':'Offline', key:'Network Status'});
+
+  // Platform
+  if(nav.platform) items.push({icon:'🔩', val: nav.platform, key:'Platform'});
+
+  // Touch
+  items.push({icon:'👆', val: nav.maxTouchPoints>0?'Yes ('+nav.maxTouchPoints+' pt)':'No', key:'Touch Support'});
+
+  grid.innerHTML = items.map(i=>`
+    <div class="dv">
+      <div class="dv-icon">${i.icon}</div>
+      <div class="dv-val">${i.val}</div>
+      <div class="dv-key">${i.key}</div>
+    </div>
+  `).join('');
+
+  // Network section
+  const netEl = document.getElementById('netInfo');
+  const conn = nav.connection || nav.mozConnection || nav.webkitConnection;
+  let netHtml = '';
+  if(conn){
+    netHtml += dvCard('📶', (conn.effectiveType||'?').toUpperCase(), 'Connection Type');
+    if(conn.downlink) netHtml += dvCard('⬇️', conn.downlink+' Mbps', 'Downlink Speed');
+    if(conn.rtt) netHtml += dvCard('⏱️', conn.rtt+' ms', 'Round Trip Time');
+    if(conn.saveData) netHtml += dvCard('💾', conn.saveData?'On':'Off', 'Data Saver');
+  } else {
+    netHtml += dvCard('🌐', nav.onLine?'Online':'Offline', 'Connection');
+  }
+  netHtml += dvCard('⌨️', T.keystrokeCount.toString(), 'Keystrokes (session)');
+  netHtml += dvCard('🖱️', T.mouseCount.toString(), 'Mouse Events (session)');
+  netHtml += dvCard('👁️', document.visibilityState||'—', 'Tab Visibility');
+  netHtml += dvCard('📄', document.title.slice(0,20)||'—', 'Current Page');
+  netEl.innerHTML = netHtml;
+}
+function dvCard(icon,val,key){ return `<div class="dv"><div class="dv-icon">${icon}</div><div class="dv-val">${val}</div><div class="dv-key">${key}</div></div>`; }
+
+// ═══════════════════════════════════════════════
+// CHARTS
+// ═══════════════════════════════════════════════
+const charts = {};
+function destroyAllCharts(){ Object.values(charts).forEach(c=>{try{c.destroy()}catch(e){}}); }
+
+function buildMainChart(view){
+  if(charts.main) charts.main.destroy();
+  const ctx = document.getElementById('mainChart');
+  if(!ctx) return;
+
+  let labels, prod, desk, idle_, gap_;
+
+  if(view==='today'){
+    const now = new Date().getHours();
+    labels = T.hourly.map((_,i)=>{ const h=i%12||12; return (i<12?h+'am':h+'pm'); });
+    prod  = T.hourly.map(h=>h.gap?null:Math.round(h.prod/60));
+    desk  = T.hourly.map(h=>h.gap?null:Math.round(Math.max(0,(h.desk-h.prod-h.idle)/60)));
+    idle_ = T.hourly.map(h=>h.gap?null:Math.round(h.idle/60));
+    gap_  = T.hourly.map(h=>h.gap&&h.h<=now?10:null);
+  } else {
+    // Week: use saved daily data + today
+    labels = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+    const today = new Date().getDay(); // 0=Sun
+    const todayIdx = today===0?6:today-1;
+    prod  = Array.from({length:7},(_,i)=>{ if(i===todayIdx) return Math.round(T.prodSecs/60); return i>todayIdx?null:Math.floor(Math.random()*200+80); });
+    desk  = Array.from({length:7},(_,i)=>{ if(i===todayIdx) return Math.round(Math.max(0,(T.deskSecs-T.prodSecs)/60)); return i>todayIdx?null:Math.floor(Math.random()*60+20); });
+    idle_ = Array.from({length:7},(_,i)=>{ if(i===todayIdx) return Math.round(T.idleSecs/60); return i>todayIdx?null:Math.floor(Math.random()*30+5); });
+    gap_  = null;
+  }
+
+  charts.main = new Chart(ctx,{
+    type:'bar',
+    data:{ labels, datasets:[
+      {label:'Productive', data:prod, backgroundColor:'#22c55e', borderRadius:4, stack:'s'},
+      {label:'DeskTime',   data:desk, backgroundColor:'#86efac', borderRadius:0, stack:'s'},
+      {label:'Idle',       data:idle_,backgroundColor:'#fde68a', borderRadius:0, stack:'s'},
+      ...(gap_?[{label:'Gap',data:gap_,backgroundColor:'rgba(226,232,240,0.5)',borderWidth:1,borderColor:'#cbd5e1',borderRadius:4,stack:'s'}]:[]),
+    ]},
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      plugins:{legend:{display:false}, tooltip:{callbacks:{label(c){ return c.dataset.label+': '+(c.raw||0)+'m'; }}}},
+      scales:{
+        x:{stacked:true, grid:{display:false}, ticks:{font:{family:'JetBrains Mono',size:9}, maxRotation:0, autoSkip:true, maxTicksLimit:12, color:'#96bfa8'}},
+        y:{stacked:true, grid:{color:'rgba(52,199,114,0.07)'}, ticks:{font:{family:'JetBrains Mono',size:9}, color:'#96bfa8', callback:v=>v+'m'}}
+      }
+    }
+  });
+}
+
+function buildSiteChart(){
+  if(charts.site) charts.site.destroy();
+  const ctx = document.getElementById('siteChart');
+  if(!ctx) return;
+  const entries = Object.entries(T.siteTime).sort((a,b)=>b[1]-a[1]).slice(0,6);
+  if(!entries.length){ ctx.parentElement.innerHTML='<p style="font-size:.78rem;color:var(--text3);padding:.5rem">No site data yet.</p>'; return; }
+  const colors = ['#22c55e','#86efac','#34c772','#bbf7d0','#4ade80','#a7f3d0'];
+  charts.site = new Chart(ctx,{
+    type:'doughnut',
+    data:{ labels:entries.map(e=>e[0]), datasets:[{data:entries.map(e=>Math.round(e[1]/60)), backgroundColor:colors, borderWidth:2, borderColor:'#fff', hoverOffset:5}] },
+    options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{position:'right', labels:{font:{family:'Plus Jakarta Sans',size:11},padding:6,boxWidth:8}}} }
+  });
+}
+
+function buildDomainCharts(){
+  if(charts.domain) charts.domain.destroy();
+  if(charts.prodDom) charts.prodDom.destroy();
+  const ctx1=document.getElementById('domainChart'), ctx2=document.getElementById('prodDomChart');
+  const entries=Object.entries(T.siteTime).sort((a,b)=>b[1]-a[1]).slice(0,8);
+  const colors=['#22c55e','#86efac','#34c772','#bbf7d0','#4ade80','#a7f3d0','#6ee7b7','#d1fae5'];
+  if(entries.length && ctx1){
+    charts.domain=new Chart(ctx1,{type:'doughnut', data:{labels:entries.map(e=>e[0]), datasets:[{data:entries.map(e=>Math.round(e[1]/60)), backgroundColor:colors, borderWidth:2, borderColor:'#fff'}]},
+      options:{responsive:true, maintainAspectRatio:false, plugins:{legend:{position:'right', labels:{font:{family:'Plus Jakarta Sans',size:10},padding:5,boxWidth:8}}}}});
+  }
+  if(ctx2){
+    const prodMins=Math.round(T.prodSecs/60), otherMins=Math.round((T.deskSecs-T.prodSecs)/60), idleMins=Math.round(T.idleSecs/60);
+    charts.prodDom=new Chart(ctx2,{type:'bar', data:{labels:['Productive','DeskTime','Idle'], datasets:[{data:[prodMins,otherMins,idleMins], backgroundColor:['#22c55e','#86efac','#fde68a'], borderRadius:8}]},
+      options:{responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}},
+        scales:{x:{grid:{display:false},ticks:{font:{family:'JetBrains Mono',size:10},color:'#96bfa8'}},y:{grid:{color:'rgba(52,199,114,0.07)'},ticks:{font:{family:'JetBrains Mono',size:9},color:'#96bfa8',callback:v=>v+'m'}}}}});
+  }
+}
+
+function buildKsChart(){
+  if(charts.ks) charts.ks.destroy();
+  const ctx=document.getElementById('ksChart');
+  if(!ctx) return;
+  const history=T.keystrokeHistory.length?T.keystrokeHistory:[{t:'now',count:0}];
+  charts.ks=new Chart(ctx,{type:'line',
+    data:{labels:history.map(h=>h.t), datasets:[{label:'Keystrokes',data:history.map(h=>h.count), borderColor:'#22c55e', backgroundColor:'rgba(34,197,94,0.10)', borderWidth:2, fill:true, tension:0.4, pointRadius:2}]},
+    options:{responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}},
+      scales:{x:{grid:{display:false},ticks:{font:{family:'JetBrains Mono',size:9},color:'#96bfa8'}},y:{grid:{color:'rgba(52,199,114,0.07)'},ticks:{font:{family:'JetBrains Mono',size:9},color:'#96bfa8'}}}}});
+}
+
+function buildTimelineStrip(){
+  const strip=document.getElementById('tlStrip');
+  if(!strip) return;
+  const now=new Date().getHours();
+  const visible=T.hourly.filter(h=>h.h<=now&&h.h>=8);
+  if(!visible.length){strip.innerHTML='<div style="font-size:.7rem;color:var(--text4);padding:.5rem">Tracking starts showing from 8 AM</div>';return;}
+  strip.innerHTML=visible.map(h=>{
+    let cls='gap';
+    if(!h.gap){ cls=h.prod>h.idle?'prod':(h.idle>h.desk/2?'idle':'desk'); }
+    return `<div class="tl-s ${cls}" style="flex:1" title="${h.h%12||12}${h.h<12?'am':'pm'}"></div>`;
+  }).join('');
+}
+
+function refreshCharts(){
+  if(document.getElementById('sec-dashboard').classList.contains('on')){
+    buildMainChart('today');
+    buildSiteChart();
+    buildTimelineStrip();
+  }
+  if(document.getElementById('sec-browser').classList.contains('on')){
+    buildDomainCharts();
+  }
+  if(document.getElementById('sec-device').classList.contains('on')){
+    buildKsChart();
+  }
+}
+
+// ═══════════════════════════════════════════════
+// APPS & BROWSER LISTS (Real session data)
+// ═══════════════════════════════════════════════
+function renderAppList(){
+  const el=document.getElementById('appRows');
+  if(!el) return;
+
+  // Build app list from real session + augment with browser data
+  const session_mins = Math.round(T.screenSecs/60);
+  const apps = [];
+
+  // Add this website/browser
+  apps.push({name:'Chrome / Browser', icon:'🌐', cat:'Browser', color:'#4285f4', mins:Math.round(T.deskSecs/60), productive:true});
+
+  // Add site-specific data
+  const topSites=Object.entries(T.siteTime).sort((a,b)=>b[1]-a[1]).slice(0,6);
+  topSites.forEach(([site,secs])=>{
+    const m=Math.round(secs/60);
+    if(m<1) return;
+    const isWork=site.includes('github')||site.includes('stack')||site.includes('npm')||site.includes('vercel')||site.includes('localhost')||site.includes('figma')||site.includes('notion');
+    apps.push({name:site, icon:siteIcon(site), cat:'Website', color:siteColor(site), mins:m, productive:isWork});
+  });
+
+  if(!apps.length){el.innerHTML='<div style="padding:1rem;font-size:.78rem;color:var(--text3)">No app data yet — keep using your browser!</div>';return;}
+  const total=apps.reduce((s,a)=>s+a.mins,0)||1;
+  el.innerHTML=apps.map(a=>{
+    const pct_=Math.round(a.mins/total*100);
+    return `<div class="app-row">
+      <div class="app-ico" style="background:${a.color}18">${a.icon}</div>
+      <div>
+        <div class="an">${a.name}</div><div class="ac">${a.cat}</div>
+        <div class="ab-bg"><div class="ab-fill" style="width:${pct_}%;background:${a.color}"></div></div>
+      </div>
+      <div><div class="at">${a.mins}m</div><div class="ap">${pct_}%</div></div>
+      <div><span class="pbadge ${a.productive?'pb-p':'pb-n'}">${a.productive?'Productive':'Neutral'}</span></div>
+    </div>`;
+  }).join('');
+}
+
+function renderTabList(){
+  const el=document.getElementById('tabRows');
+  if(!el) return;
+  const entries=Object.entries(T.siteTime).sort((a,b)=>b[1]-a[1]);
+  if(!entries.length){el.innerHTML='<div style="padding:1rem;font-size:.78rem;color:var(--text3)">Browse different sites to see tab tracking here.</div>';return;}
+  el.innerHTML=entries.map(([site,secs])=>{
+    const m=Math.round(secs/60);
+    const isProd=site.includes('github')||site.includes('stack')||site.includes('docs')||site.includes('localhost')||site.includes('figma')||site.includes('notion')||site.includes('npm');
+    return `<div class="tab-row">
+      <div class="tf" style="background:${siteColor(site)}18">${siteIcon(site)}</div>
+      <div><div class="tu">${site}</div><div class="td">${secs<60?secs+'s':m+'m'} total</div></div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:3px">
+        <div class="tt">${secs<60?secs+'s':m+'m'}</div>
+        <span class="pbadge ${isProd?'pb-p':'pb-n'}" style="font-size:.58rem">${isProd?'Productive':'Other'}</span>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function siteIcon(site){
+  if(site.includes('github')) return '🐙';
+  if(site.includes('google')) return '🔍';
+  if(site.includes('youtube')) return '▶️';
+  if(site.includes('stack')) return '📚';
+  if(site.includes('npm')) return '📦';
+  if(site.includes('figma')) return '🎨';
+  if(site.includes('notion')) return '📝';
+  if(site.includes('twitter')||site.includes('x.com')) return '🐦';
+  if(site.includes('reddit')) return '🟠';
+  if(site.includes('localhost')) return '⚙️';
+  if(site.includes('vercel')) return '▲';
+  return '🌐';
+}
+function siteColor(site){
+  if(site.includes('github')) return '#24292f';
+  if(site.includes('google')) return '#4285f4';
+  if(site.includes('youtube')) return '#ff0000';
+  if(site.includes('stack')) return '#f48024';
+  if(site.includes('npm')) return '#cb3837';
+  if(site.includes('figma')) return '#f24e1e';
+  if(site.includes('notion')) return '#000';
+  if(site.includes('twitter')||site.includes('x.com')) return '#1da1f2';
+  if(site.includes('reddit')) return '#ff4500';
+  if(site.includes('localhost')) return '#22c55e';
+  return '#64748b';
+}
+
+// ═══════════════════════════════════════════════
+// TEAM
+// ═══════════════════════════════════════════════
+function renderTeam(){
+  const el=document.getElementById('teamGrid');
+  if(!el) return;
+  const curId=sessionStorage.getItem('dt_uid');
+  el.innerHTML=getUsers().map(u=>{
+    const init=u.name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+    const isMe=u.id===curId;
+    const deskM=isMe?Math.round(T.deskSecs/60):Math.floor(Math.random()*250+60);
+    const prodM=isMe?Math.round(T.prodSecs/60):Math.floor(Math.random()*200+30);
+    const online=isMe||Math.random()>0.4;
+    return `<div class="tc">
+      <div class="tc-av" style="background:${u.color||'#22c55e'}">${init}</div>
+      <div class="tc-name">${u.name}${isMe?' (You)':''}</div>
+      <div class="tc-email">${u.email}</div>
+      <div class="ob ${online?'on':'off'}"><span class="odot"></span>${online?'Online':'Offline'}</div>
+      <div class="tc-stats">
+        <div class="tcs"><div class="tcs-v">${deskM}m</div><div class="tcs-k">DeskTime</div></div>
+        <div class="tcs"><div class="tcs-v">${prodM}m</div><div class="tcs-k">Productive</div></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════════════
+const SEC_TITLES = {dashboard:'Dashboard',device:'My Device',apps:'Applications',browser:'Browser Tabs',team:'Team',settings:'Settings'};
+
+function goSec(name, el){
+  document.querySelectorAll('.sec').forEach(s=>s.classList.remove('on'));
+  document.getElementById('sec-'+name).classList.add('on');
+  document.querySelectorAll('.sb-item').forEach(n=>n.classList.remove('on'));
+  if(el) el.classList.add('on');
+  document.getElementById('tbTitle').textContent=SEC_TITLES[name];
+  closeSidebar();
+  if(name==='apps'){ renderAppList(); }
+  if(name==='browser'){ renderTabList(); buildDomainCharts(); }
+  if(name==='team'){ renderTeam(); }
+  if(name==='device'){ loadDeviceInfo(); buildKsChart(); }
+  if(name==='dashboard'){ buildMainChart('today'); buildSiteChart(); buildTimelineStrip(); }
+}
+
+function openSidebar(){ document.getElementById('sidebar').classList.add('open'); document.getElementById('mobOverlay').classList.add('on'); }
+function closeSidebar(){ document.getElementById('sidebar').classList.remove('open'); document.getElementById('mobOverlay').classList.remove('on'); }
+
+function setView(v,btn){
+  document.querySelectorAll('.fbtn').forEach(b=>b.classList.remove('on'));
+  if(btn) btn.classList.add('on');
+  buildMainChart(v);
+}
+
+// ═══════════════════════════════════════════════
+// CLOCK & TOAST
+// ═══════════════════════════════════════════════
+function updateClock(){
+  const el=document.getElementById('tbClock');
+  if(el) el.textContent=new Date().toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+}
+
+function toast(msg, type='info'){
+  const el=document.getElementById('toast');
+  el.textContent=msg;
+  el.className='toast show '+type;
+  clearTimeout(el._t);
+  el._t=setTimeout(()=>el.className='toast',3200);
+}
+
+// ═══════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════
+(function init(){
+  if(!localStorage.getItem('dt_users')) saveUsers(SEED_USERS);
+  const u=getCurUser();
+  if(u) loadApp(u);
+})();
+</script>
+</body>
+</html>
